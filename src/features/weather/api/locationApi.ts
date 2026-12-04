@@ -45,7 +45,12 @@ export async function searchLocations(
       "The location search returned invalid results. Please try again.",
     );
   }
-  if (data.results == null) return [];
+  if (data.results == null) {
+    faro.api.pushError(new Error("Location search returned no matches"), {
+      context: { query },
+    });
+    return [];
+  }
   if (
     !Array.isArray(data.results) ||
     !data.results.every(isGeocodingLocation)
