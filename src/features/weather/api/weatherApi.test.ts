@@ -1,7 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { faro } from '../../../faro.ts'
 import { fetchForecast } from './forecastApi.ts'
 import { searchLocations } from './locationApi.ts'
 import { testForecast, testLocation, testPlaces } from '../test/fixtures.ts'
+
+vi.mock('../../../faro.ts', () => ({
+  faro: { api: { pushError: vi.fn() } },
+}))
 
 const fetchMock = vi.fn<typeof fetch>()
 
@@ -82,6 +87,10 @@ describe('searchLocations', () => {
     fetchMock.mockResolvedValue(jsonResponse({ results: null }))
 
     await expect(searchLocations('Nowhere')).resolves.toEqual([])
+    expect(faro.api.pushError).toHaveBeenCalledWith(
+      expect.any(Error),
+      { context: { query: 'Nowhere' } },
+    )
   })
 
   it('rejects malformed result items and HTTP failures', async () => {
